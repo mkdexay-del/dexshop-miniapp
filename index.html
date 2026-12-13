@@ -131,6 +131,11 @@ button:active {
     background: #b91f1f;
 }
 
+button:disabled {
+    background: #555;
+    cursor: not-allowed;
+}
+
 .secondary {
     background: #333;
     margin-top: 8px;
@@ -154,6 +159,7 @@ button:active {
 
 .cart-info {
     flex: 1;
+    min-width: 0;
 }
 
 .cart-info small {
@@ -188,6 +194,13 @@ button:active {
     text-align: center;
     margin-top: 15px;
     font-size: 13px;
+}
+
+.warning {
+    color: #aaa;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 12px;
 }
 </style>
 </head>
@@ -240,13 +253,20 @@ button:active {
     <h2>🛒 Корзина</h2>
     <div id="cartItems"></div>
     <div class="total" id="total"></div>
-    <button onclick="checkout()">Оформить заявку</button>
+    <button id="checkoutButton" onclick="checkout()">
+        Оформить заявку
+    </button>
+    <p class="warning">
+        Оформление создаёт заявку сотрудникам DexShop.
+        Это не подтверждение оплаты или выдачи товара.
+    </p>
 </section>
 
 <p id="notice"></p>
 
 <script>
 const tg = window.Telegram.WebApp;
+
 tg.ready();
 tg.expand();
 
@@ -331,11 +351,15 @@ function addToCart(category, index) {
     );
 
     if (existing) {
+        if (existing.quantity >= 50) {
+            tg.showAlert("Максимум 50 одинаковых товаров в заявке.");
+            return;
+        }
+
         existing.quantity++;
     } else {
         cart.push({
             name: product.name,
-            price: product.price,
             quantity: 1
         });
     }
@@ -361,11 +385,17 @@ function openCart() {
     if (cart.length === 0) {
         container.innerHTML =
             '<p class="empty">Корзина пока пуста.</p>';
+
         document.getElementById("total").textContent = "";
+        document.getElementById("checkoutButton").disabled = true;
         return;
     }
 
+    document.getElementById("checkoutButton").disabled = false;
+
     cart.forEach((item, index) => {
+        const product = findProduct(item.name);
+
         const card = document.createElement("div");
         card.className = "cart-item";
 
@@ -377,7 +407,7 @@ function openCart() {
 
         const price = document.createElement("small");
         price.textContent =
-            money(item.price) + " × " + item.quantity;
+            money(product.price) + " × " + item.quantity;
 
         info.append(name, price);
 
@@ -393,12 +423,25 @@ function openCart() {
         container.appendChild(card);
     });
 
-    const total = cart.reduce(
-        (sum, item) => sum + item.price * item.quantity, 0
-    );
+    const total = cart.reduce((sum, item) => {
+        const product = findProduct(item.name);
+        return sum + product.price * item.quantity;
+    }, 0);
 
     document.getElementById("total").textContent =
         "Итого: " + money(total);
+}
+
+function findProduct(name) {
+    for (const category of Object.values(products)) {
+        const found = category.find(item => item.name === name);
+
+        if (found) {
+            return found;
+        }
+    }
+
+    return null;
 }
 
 function changeQuantity(index, change) {
@@ -406,6 +449,11 @@ function changeQuantity(index, change) {
 
     if (cart[index].quantity <= 0) {
         cart.splice(index, 1);
+    }
+
+    if (cart[index] && cart[index].quantity > 50) {
+        cart[index].quantity = 50;
+        tg.showAlert("Максимум 50 одинаковых товаров.");
     }
 
     updateCart();
@@ -418,9 +466,26 @@ function checkout() {
         return;
     }
 
-    tg.showAlert(
-        "Корзина готова! Подключение оформления заявок через бота сделаем следующим этапом."
-    );
+    if (!tg.initData) {
+        tg.showAlert(
+            "Открой магазин через Telegram-бота DexShop, чтобы оформить заявку."
+        );
+        return;
+    }
+
+    const order = {
+        type: "checkout",
+        items: cart.map(item => ({
+            name: item.name,
+            quantity: item.quantity
+        }))
+    };
+
+    try {
+        tg.sendData(JSON.stringify(order));
+    } catch (error) {
+        tg.showAlert("Не удалось отправить заявку. Попробуй ещё раз.");
+    }
 }
 
 updateCart();
