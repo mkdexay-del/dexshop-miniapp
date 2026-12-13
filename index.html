@@ -5,167 +5,131 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DexShop</title>
+
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
 * {
     box-sizing: border-box;
-    margin: 0;
-    padding: 0;
 }
 
 body {
+    margin: 0;
+    padding: 18px;
     background: #101010;
     color: white;
     font-family: Arial, sans-serif;
-    padding: 18px;
-    padding-bottom: 100px;
 }
 
 header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 25px;
+    text-align: center;
+    padding: 18px;
+    background: #1b1b1b;
+    border-radius: 16px;
+    border: 1px solid #333;
 }
 
 .logo {
-    font-size: 27px;
-    font-weight: 900;
-}
-
-.logo span {
     color: #ff3030;
+    font-size: 32px;
+    font-weight: bold;
 }
 
-.cart-top {
-    background: #252525;
-    padding: 10px 14px;
-    border-radius: 12px;
-    cursor: pointer;
-}
-
-.banner {
-    background: linear-gradient(135deg, #510d0d, #171717);
-    border: 1px solid #762222;
-    border-radius: 18px;
-    padding: 24px;
-    margin-bottom: 27px;
-}
-
-.banner h1 {
-    font-size: 27px;
-    margin-bottom: 9px;
-}
-
-.banner p {
-    color: #ccc;
-    line-height: 1.5;
+header p {
+    color: #aaa;
 }
 
 h2 {
-    font-size: 20px;
-    margin-bottom: 15px;
+    margin-top: 25px;
 }
 
 .categories {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    display: flex;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
 }
 
 .category {
-    background: #1d1d1d;
-    border: 1px solid #383838;
-    border-radius: 15px;
-    padding: 20px 10px;
-    text-align: center;
-    cursor: pointer;
+    flex: 1;
+    padding: 14px;
+    border-radius: 10px;
+    background: #292929;
+    color: white;
 }
 
-.category:active {
-    border-color: #ff3030;
-}
-
-.emoji {
-    font-size: 32px;
-    margin-bottom: 9px;
-}
-
-.section {
-    margin-top: 28px;
+.category.active {
+    background: #e52525;
 }
 
 .product {
-    background: #1d1d1d;
-    border: 1px solid #353535;
-    border-radius: 14px;
+    background: #1c1c1c;
+    border: 1px solid #333;
+    border-radius: 13px;
     padding: 15px;
     margin-bottom: 12px;
 }
 
-.product h3 {
+.product-name {
     font-size: 16px;
-    margin-bottom: 9px;
+    font-weight: bold;
 }
 
 .price {
-    color: #ff4545;
+    color: #ff4444;
     font-weight: bold;
-    margin-bottom: 13px;
+    margin: 10px 0;
 }
 
-button {
-    background: #e52d2d;
-    color: white;
-    border: none;
-    border-radius: 10px;
-    padding: 12px;
-    font-size: 14px;
-    font-weight: bold;
+.add {
     width: 100%;
-    cursor: pointer;
+    padding: 12px;
+    border-radius: 9px;
+    background: #e52525;
+    color: white;
+    font-weight: bold;
 }
 
-button:active {
-    background: #b91f1f;
+.cart-button {
+    position: sticky;
+    bottom: 10px;
+    width: 100%;
+    padding: 16px;
+    border-radius: 12px;
+    background: #e52525;
+    color: white;
+    font-weight: bold;
+    margin-top: 15px;
 }
 
-button:disabled {
-    background: #555;
-    cursor: not-allowed;
-}
-
-.secondary {
-    background: #333;
-    margin-top: 8px;
+#cartScreen {
+    display: none;
 }
 
 .cart-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #1d1d1d;
-    padding: 14px;
-    border-radius: 12px;
+    background: #202020;
+    border-radius: 10px;
+    padding: 13px;
     margin-bottom: 10px;
-    gap: 10px;
 }
 
-.cart-item button {
-    width: auto;
-    padding: 8px 12px;
+.cart-controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 10px;
 }
 
-.cart-info {
-    flex: 1;
-    min-width: 0;
-}
-
-.cart-info small {
-    display: block;
-    color: #ff4545;
-    margin-top: 6px;
+.cart-controls button {
+    background: #383838;
+    color: white;
+    border-radius: 7px;
+    padding: 8px 13px;
 }
 
 .total {
@@ -174,33 +138,21 @@ button:disabled {
     margin: 20px 0;
 }
 
-.hidden {
-    display: none;
+.checkout {
+    width: 100%;
+    padding: 16px;
+    border-radius: 10px;
+    background: #e52525;
+    color: white;
+    font-weight: bold;
 }
 
 .back {
-    background: #292929;
-    margin-bottom: 18px;
-}
-
-.empty {
-    color: #999;
-    text-align: center;
-    padding: 25px 5px;
-}
-
-#notice {
-    color: #aaa;
-    text-align: center;
-    margin-top: 15px;
-    font-size: 13px;
-}
-
-.warning {
-    color: #aaa;
-    font-size: 12px;
-    line-height: 1.5;
-    margin-top: 12px;
+    background: #333;
+    color: white;
+    border-radius: 9px;
+    padding: 12px;
+    margin-bottom: 15px;
 }
 </style>
 </head>
@@ -208,61 +160,45 @@ button:disabled {
 <body>
 
 <header>
-    <div class="logo">DEX<span>SHOP</span></div>
-    <div class="cart-top" onclick="openCart()">
-        🛒 <span id="cartCount">0</span>
-    </div>
+    <div class="logo">DEXSHOP</div>
+    <p>Магазин Fortnite и Steam</p>
 </header>
 
-<main id="homePage">
-
-    <section class="banner">
-        <h1>Добро пожаловать!</h1>
-        <p>DexShop — магазин товаров Fortnite и Steam.</p>
-    </section>
-
-    <h2>Категории</h2>
+<div id="shopScreen">
 
     <div class="categories">
-        <div class="category" onclick="showCategory('fortnite')">
-            <div class="emoji">🎮</div>
-            <strong>Fortnite</strong>
-        </div>
+        <button class="category active" id="fortniteTab"
+        onclick="showCategory('fortnite')">Fortnite</button>
 
-        <div class="category" onclick="showCategory('steam')">
-            <div class="emoji">🚀</div>
-            <strong>Steam</strong>
-        </div>
+        <button class="category" id="steamTab"
+        onclick="showCategory('steam')">Steam</button>
     </div>
 
-    <section class="section">
-        <h2>Популярные товары</h2>
-        <p class="empty">Выбери категорию выше.</p>
-    </section>
+    <h2 id="categoryTitle">Fortnite</h2>
 
-</main>
-
-<section id="catalogPage" class="hidden">
-    <button class="back" onclick="goHome()">⬅ Назад</button>
-    <h2 id="catalogTitle">Товары</h2>
     <div id="products"></div>
-</section>
 
-<section id="cartPage" class="hidden">
-    <button class="back" onclick="goHome()">⬅ В магазин</button>
-    <h2>🛒 Корзина</h2>
-    <div id="cartItems"></div>
-    <div class="total" id="total"></div>
-    <button id="checkoutButton" onclick="checkout()">
-        Оформить заявку
+    <button class="cart-button" onclick="openCart()">
+        🛒 Корзина (<span id="cartCount">0</span>)
     </button>
-    <p class="warning">
-        Оформление создаёт заявку сотрудникам DexShop.
-        Это не подтверждение оплаты или выдачи товара.
-    </p>
-</section>
+</div>
 
-<p id="notice"></p>
+<div id="cartScreen">
+    <button class="back" onclick="backToShop()">← Назад</button>
+
+    <h2>🛒 Корзина</h2>
+
+    <div id="cartItems"></div>
+
+    <div class="total">
+        Итого: <span id="totalPrice">0</span> ₽
+    </div>
+
+    <button class="checkout" id="checkoutButton"
+    onclick="checkout()">
+        Оформить заказ
+    </button>
+</div>
 
 <script>
 const tg = window.Telegram.WebApp;
@@ -272,90 +208,87 @@ tg.expand();
 
 const products = {
     fortnite: [
-        {name:"800 В-Баксов", price:699},
-        {name:"2 400 В-Баксов", price:1599},
-        {name:"4 500 В-Баксов", price:2299},
-        {name:"12 500 В-Баксов", price:5249},
-        {name:"25 000 В-Баксов", price:9990},
-        {name:"37 500 В-Баксов", price:14790},
-        {name:"Потусторонние легенды", price:1399},
-        {name:"Платина", price:1299},
-        {name:"Ледяные легенды", price:1499},
-        {name:"Мир Грёз", price:749},
-        {name:"Гульпанк", price:1899},
-        {name:"Золотая тактика", price:1499},
-        {name:"Буревой Ворон", price:699}
+        {name: "800 В-Баксов", price: 699},
+        {name: "2 400 В-Баксов", price: 1599},
+        {name: "4 500 В-Баксов", price: 2299},
+        {name: "12 500 В-Баксов", price: 5249},
+        {name: "25 000 В-Баксов", price: 9990},
+        {name: "37 500 В-Баксов", price: 14790},
+
+        {name: "Потусторонние легенды", price: 1399},
+        {name: "Платина", price: 1299},
+        {name: "Ледяные легенды", price: 1499},
+        {name: "Мир Грёз", price: 749},
+        {name: "Гульпанк", price: 1899},
+        {name: "Золотая тактика", price: 1499},
+        {name: "Буревой Ворон", price: 699}
     ],
 
     steam: []
 };
 
+let currentCategory = "fortnite";
 let cart = [];
 
-function money(value) {
-    return value.toLocaleString("ru-RU") + " ₽";
-}
-
-function showPage(page) {
-    document.getElementById("homePage").classList.add("hidden");
-    document.getElementById("catalogPage").classList.add("hidden");
-    document.getElementById("cartPage").classList.add("hidden");
-
-    document.getElementById(page).classList.remove("hidden");
-}
-
-function goHome() {
-    showPage("homePage");
-}
-
 function showCategory(category) {
-    showPage("catalogPage");
+    currentCategory = category;
 
-    document.getElementById("catalogTitle").textContent =
-        category === "fortnite" ? "🎮 Fortnite" : "🚀 Steam";
+    document.getElementById("fortniteTab")
+        .classList.toggle("active", category === "fortnite");
 
+    document.getElementById("steamTab")
+        .classList.toggle("active", category === "steam");
+
+    document.getElementById("categoryTitle").textContent =
+        category === "fortnite" ? "Fortnite" : "Steam";
+
+    renderProducts();
+}
+
+function renderProducts() {
     const container = document.getElementById("products");
     container.innerHTML = "";
 
-    if (products[category].length === 0) {
+    const list = products[currentCategory];
+
+    if (list.length === 0) {
         container.innerHTML =
-            '<p class="empty">Товары скоро появятся!</p>';
+            "<p style='color:#aaa'>Товары скоро появятся.</p>";
         return;
     }
 
-    products[category].forEach((product, index) => {
-        const card = document.createElement("div");
-        card.className = "product";
+    list.forEach((product, index) => {
+        const div = document.createElement("div");
+        div.className = "product";
 
-        const name = document.createElement("h3");
+        const name = document.createElement("div");
+        name.className = "product-name";
         name.textContent = product.name;
 
         const price = document.createElement("div");
         price.className = "price";
-        price.textContent = money(product.price);
+        price.textContent = product.price + " ₽";
 
         const button = document.createElement("button");
+        button.className = "add";
         button.textContent = "Добавить в корзину";
-        button.onclick = () => addToCart(category, index);
+        button.onclick = () => addToCart(currentCategory, index);
 
-        card.append(name, price, button);
-        container.appendChild(card);
+        div.append(name, price, button);
+        container.appendChild(div);
     });
 }
 
 function addToCart(category, index) {
     const product = products[category][index];
 
-    const existing = cart.find(item =>
-        item.name === product.name
-    );
+    const existing = cart.find(item => item.name === product.name);
 
     if (existing) {
         if (existing.quantity >= 50) {
-            tg.showAlert("Максимум 50 одинаковых товаров в заявке.");
+            tg.showAlert("Максимум 50 единиц одного товара.");
             return;
         }
-
         existing.quantity++;
     } else {
         cart.push({
@@ -364,11 +297,11 @@ function addToCart(category, index) {
         });
     }
 
-    updateCart();
+    updateCartCount();
     tg.HapticFeedback.impactOccurred("light");
 }
 
-function updateCart() {
+function updateCartCount() {
     const count = cart.reduce(
         (sum, item) => sum + item.quantity, 0
     );
@@ -376,75 +309,83 @@ function updateCart() {
     document.getElementById("cartCount").textContent = count;
 }
 
-function openCart() {
-    showPage("cartPage");
+function getProduct(name) {
+    return [...products.fortnite, ...products.steam]
+        .find(product => product.name === name);
+}
 
+function openCart() {
+    document.getElementById("shopScreen").style.display = "none";
+    document.getElementById("cartScreen").style.display = "block";
+
+    renderCart();
+}
+
+function backToShop() {
+    document.getElementById("cartScreen").style.display = "none";
+    document.getElementById("shopScreen").style.display = "block";
+}
+
+function renderCart() {
     const container = document.getElementById("cartItems");
     container.innerHTML = "";
 
-    if (cart.length === 0) {
-        container.innerHTML =
-            '<p class="empty">Корзина пока пуста.</p>';
-
-        document.getElementById("total").textContent = "";
-        document.getElementById("checkoutButton").disabled = true;
-        return;
-    }
-
-    document.getElementById("checkoutButton").disabled = false;
+    let total = 0;
 
     cart.forEach((item, index) => {
-        const product = findProduct(item.name);
+        const product = getProduct(item.name);
 
-        const card = document.createElement("div");
-        card.className = "cart-item";
+        if (!product) return;
 
-        const info = document.createElement("div");
-        info.className = "cart-info";
+        total += product.price * item.quantity;
 
-        const name = document.createElement("strong");
+        const div = document.createElement("div");
+        div.className = "cart-item";
+
+        const name = document.createElement("div");
         name.textContent = item.name;
 
-        const price = document.createElement("small");
+        const price = document.createElement("div");
+        price.className = "price";
         price.textContent =
-            money(product.price) + " × " + item.quantity;
+            (product.price * item.quantity) + " ₽";
 
-        info.append(name, price);
+        const controls = document.createElement("div");
+        controls.className = "cart-controls";
+
+        const minus = document.createElement("button");
+        minus.textContent = "−";
+        minus.onclick = () => changeQuantity(index, -1);
+
+        const quantity = document.createElement("span");
+        quantity.textContent = item.quantity;
+
+        const plus = document.createElement("button");
+        plus.textContent = "+";
+        plus.onclick = () => changeQuantity(index, 1);
 
         const remove = document.createElement("button");
-        remove.textContent = "−";
-        remove.onclick = () => changeQuantity(index, -1);
+        remove.textContent = "Удалить";
+        remove.onclick = () => {
+            cart.splice(index, 1);
+            updateCartCount();
+            renderCart();
+        };
 
-        const add = document.createElement("button");
-        add.textContent = "+";
-        add.onclick = () => changeQuantity(index, 1);
-
-        card.append(info, remove, add);
-        container.appendChild(card);
+        controls.append(minus, quantity, plus, remove);
+        div.append(name, price, controls);
+        container.appendChild(div);
     });
 
-    const total = cart.reduce((sum, item) => {
-        const product = findProduct(item.name);
-        return sum + product.price * item.quantity;
-    }, 0);
+    document.getElementById("totalPrice").textContent = total;
 
-    document.getElementById("total").textContent =
-        "Итого: " + money(total);
-}
-
-function findProduct(name) {
-    for (const category of Object.values(products)) {
-        const found = category.find(item => item.name === name);
-
-        if (found) {
-            return found;
-        }
-    }
-
-    return null;
+    document.getElementById("checkoutButton").disabled =
+        cart.length === 0;
 }
 
 function changeQuantity(index, change) {
+    if (!cart[index]) return;
+
     cart[index].quantity += change;
 
     if (cart[index].quantity <= 0) {
@@ -453,11 +394,10 @@ function changeQuantity(index, change) {
 
     if (cart[index] && cart[index].quantity > 50) {
         cart[index].quantity = 50;
-        tg.showAlert("Максимум 50 одинаковых товаров.");
     }
 
-    updateCart();
-    openCart();
+    updateCartCount();
+    renderCart();
 }
 
 function checkout() {
@@ -468,7 +408,7 @@ function checkout() {
 
     if (!tg.initData) {
         tg.showAlert(
-            "Открой магазин через Telegram-бота DexShop, чтобы оформить заявку."
+            "Открой магазин через Telegram-бота DexShop."
         );
         return;
     }
@@ -484,11 +424,13 @@ function checkout() {
     try {
         tg.sendData(JSON.stringify(order));
     } catch (error) {
-        tg.showAlert("Не удалось отправить заявку. Попробуй ещё раз.");
+        console.error(error);
+        tg.showAlert("Не удалось отправить заказ.");
     }
 }
 
-updateCart();
+renderProducts();
+updateCartCount();
 </script>
 
 </body>
