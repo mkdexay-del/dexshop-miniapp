@@ -1,0 +1,430 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DexShop</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #101010;
+    color: white;
+    font-family: Arial, sans-serif;
+    padding: 18px;
+    padding-bottom: 100px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 900;
+}
+
+.logo span {
+    color: #ff3030;
+}
+
+.cart-top {
+    background: #252525;
+    padding: 10px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.banner {
+    background: linear-gradient(135deg, #510d0d, #171717);
+    border: 1px solid #762222;
+    border-radius: 18px;
+    padding: 24px;
+    margin-bottom: 27px;
+}
+
+.banner h1 {
+    font-size: 27px;
+    margin-bottom: 9px;
+}
+
+.banner p {
+    color: #ccc;
+    line-height: 1.5;
+}
+
+h2 {
+    font-size: 20px;
+    margin-bottom: 15px;
+}
+
+.categories {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.category {
+    background: #1d1d1d;
+    border: 1px solid #383838;
+    border-radius: 15px;
+    padding: 20px 10px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.category:active {
+    border-color: #ff3030;
+}
+
+.emoji {
+    font-size: 32px;
+    margin-bottom: 9px;
+}
+
+.section {
+    margin-top: 28px;
+}
+
+.product {
+    background: #1d1d1d;
+    border: 1px solid #353535;
+    border-radius: 14px;
+    padding: 15px;
+    margin-bottom: 12px;
+}
+
+.product h3 {
+    font-size: 16px;
+    margin-bottom: 9px;
+}
+
+.price {
+    color: #ff4545;
+    font-weight: bold;
+    margin-bottom: 13px;
+}
+
+button {
+    background: #e52d2d;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: bold;
+    width: 100%;
+    cursor: pointer;
+}
+
+button:active {
+    background: #b91f1f;
+}
+
+.secondary {
+    background: #333;
+    margin-top: 8px;
+}
+
+.cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1d1d1d;
+    padding: 14px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    gap: 10px;
+}
+
+.cart-item button {
+    width: auto;
+    padding: 8px 12px;
+}
+
+.cart-info {
+    flex: 1;
+}
+
+.cart-info small {
+    display: block;
+    color: #ff4545;
+    margin-top: 6px;
+}
+
+.total {
+    font-size: 21px;
+    font-weight: bold;
+    margin: 20px 0;
+}
+
+.hidden {
+    display: none;
+}
+
+.back {
+    background: #292929;
+    margin-bottom: 18px;
+}
+
+.empty {
+    color: #999;
+    text-align: center;
+    padding: 25px 5px;
+}
+
+#notice {
+    color: #aaa;
+    text-align: center;
+    margin-top: 15px;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">DEX<span>SHOP</span></div>
+    <div class="cart-top" onclick="openCart()">
+        🛒 <span id="cartCount">0</span>
+    </div>
+</header>
+
+<main id="homePage">
+
+    <section class="banner">
+        <h1>Добро пожаловать!</h1>
+        <p>DexShop — магазин товаров Fortnite и Steam.</p>
+    </section>
+
+    <h2>Категории</h2>
+
+    <div class="categories">
+        <div class="category" onclick="showCategory('fortnite')">
+            <div class="emoji">🎮</div>
+            <strong>Fortnite</strong>
+        </div>
+
+        <div class="category" onclick="showCategory('steam')">
+            <div class="emoji">🚀</div>
+            <strong>Steam</strong>
+        </div>
+    </div>
+
+    <section class="section">
+        <h2>Популярные товары</h2>
+        <p class="empty">Выбери категорию выше.</p>
+    </section>
+
+</main>
+
+<section id="catalogPage" class="hidden">
+    <button class="back" onclick="goHome()">⬅ Назад</button>
+    <h2 id="catalogTitle">Товары</h2>
+    <div id="products"></div>
+</section>
+
+<section id="cartPage" class="hidden">
+    <button class="back" onclick="goHome()">⬅ В магазин</button>
+    <h2>🛒 Корзина</h2>
+    <div id="cartItems"></div>
+    <div class="total" id="total"></div>
+    <button onclick="checkout()">Оформить заявку</button>
+</section>
+
+<p id="notice"></p>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+const products = {
+    fortnite: [
+        {name:"800 В-Баксов", price:699},
+        {name:"2 400 В-Баксов", price:1599},
+        {name:"4 500 В-Баксов", price:2299},
+        {name:"12 500 В-Баксов", price:5249},
+        {name:"25 000 В-Баксов", price:9990},
+        {name:"37 500 В-Баксов", price:14790},
+        {name:"Потусторонние легенды", price:1399},
+        {name:"Платина", price:1299},
+        {name:"Ледяные легенды", price:1499},
+        {name:"Мир Грёз", price:749},
+        {name:"Гульпанк", price:1899},
+        {name:"Золотая тактика", price:1499},
+        {name:"Буревой Ворон", price:699}
+    ],
+
+    steam: []
+};
+
+let cart = [];
+
+function money(value) {
+    return value.toLocaleString("ru-RU") + " ₽";
+}
+
+function showPage(page) {
+    document.getElementById("homePage").classList.add("hidden");
+    document.getElementById("catalogPage").classList.add("hidden");
+    document.getElementById("cartPage").classList.add("hidden");
+
+    document.getElementById(page).classList.remove("hidden");
+}
+
+function goHome() {
+    showPage("homePage");
+}
+
+function showCategory(category) {
+    showPage("catalogPage");
+
+    document.getElementById("catalogTitle").textContent =
+        category === "fortnite" ? "🎮 Fortnite" : "🚀 Steam";
+
+    const container = document.getElementById("products");
+    container.innerHTML = "";
+
+    if (products[category].length === 0) {
+        container.innerHTML =
+            '<p class="empty">Товары скоро появятся!</p>';
+        return;
+    }
+
+    products[category].forEach((product, index) => {
+        const card = document.createElement("div");
+        card.className = "product";
+
+        const name = document.createElement("h3");
+        name.textContent = product.name;
+
+        const price = document.createElement("div");
+        price.className = "price";
+        price.textContent = money(product.price);
+
+        const button = document.createElement("button");
+        button.textContent = "Добавить в корзину";
+        button.onclick = () => addToCart(category, index);
+
+        card.append(name, price, button);
+        container.appendChild(card);
+    });
+}
+
+function addToCart(category, index) {
+    const product = products[category][index];
+
+    const existing = cart.find(item =>
+        item.name === product.name
+    );
+
+    if (existing) {
+        existing.quantity++;
+    } else {
+        cart.push({
+            name: product.name,
+            price: product.price,
+            quantity: 1
+        });
+    }
+
+    updateCart();
+    tg.HapticFeedback.impactOccurred("light");
+}
+
+function updateCart() {
+    const count = cart.reduce(
+        (sum, item) => sum + item.quantity, 0
+    );
+
+    document.getElementById("cartCount").textContent = count;
+}
+
+function openCart() {
+    showPage("cartPage");
+
+    const container = document.getElementById("cartItems");
+    container.innerHTML = "";
+
+    if (cart.length === 0) {
+        container.innerHTML =
+            '<p class="empty">Корзина пока пуста.</p>';
+        document.getElementById("total").textContent = "";
+        return;
+    }
+
+    cart.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "cart-item";
+
+        const info = document.createElement("div");
+        info.className = "cart-info";
+
+        const name = document.createElement("strong");
+        name.textContent = item.name;
+
+        const price = document.createElement("small");
+        price.textContent =
+            money(item.price) + " × " + item.quantity;
+
+        info.append(name, price);
+
+        const remove = document.createElement("button");
+        remove.textContent = "−";
+        remove.onclick = () => changeQuantity(index, -1);
+
+        const add = document.createElement("button");
+        add.textContent = "+";
+        add.onclick = () => changeQuantity(index, 1);
+
+        card.append(info, remove, add);
+        container.appendChild(card);
+    });
+
+    const total = cart.reduce(
+        (sum, item) => sum + item.price * item.quantity, 0
+    );
+
+    document.getElementById("total").textContent =
+        "Итого: " + money(total);
+}
+
+function changeQuantity(index, change) {
+    cart[index].quantity += change;
+
+    if (cart[index].quantity <= 0) {
+        cart.splice(index, 1);
+    }
+
+    updateCart();
+    openCart();
+}
+
+function checkout() {
+    if (cart.length === 0) {
+        tg.showAlert("Сначала добавь товары в корзину.");
+        return;
+    }
+
+    tg.showAlert(
+        "Корзина готова! Подключение оформления заявок через бота сделаем следующим этапом."
+    );
+}
+
+updateCart();
+</script>
+
+</body>
+</html>
